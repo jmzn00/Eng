@@ -3,6 +3,7 @@
 
 #include "editor_context.h"
 #include "eng/entity/components/camera/camera_component.h"
+#include "eng/entity/components/movement_controller/movement_controller_component.h"
 #include <eng/asset/asset_manager.h>
 #include <eng/entity/components.h>
 #include <imgui.h>
@@ -33,6 +34,9 @@ public:
 
     ImGui::DragFloat("Friction", &physics.friction, 0.01f, 0.0f, 1.0f, "%.2f",
                      ImGuiSliderFlags_AlwaysClamp);
+  }
+  void DrawMovement(MovementControllerComponent &movement) {
+    ImGui::Text("JAJAJ");
   }
   void DrawCamera(CameraComponent &camera) {
     float fov = camera.GetFov();

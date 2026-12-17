@@ -1,8 +1,10 @@
 #include "editor_layer.h"
 
 #include "editor_context.h"
+#include "eng/core/engine_context.h"
 #include "eng/entity/components.h"
 #include "eng/entity/components/camera/camera_component.h"
+#include "eng/entity/components/movement_controller/movement_controller_component.h"
 #include "imgui_internal.h"
 #include "panels/console/console.h"
 #include "panels/game/game_panel.h"
@@ -17,11 +19,11 @@
 #include <memory>
 
 namespace eng {
-EditorLayer::EditorLayer(EngineContext &ctx, EditorContext &editorContext)
-    : Layer("EditorLayer"), m_editorContext{editorContext},
-      m_engineContext{ctx} {
-  ctx.GetLogger().Info("[EditorLayer] Initialized");
-}
+EditorLayer::EditorLayer(EngineContext &engineContext,
+                         EditorContext &editorContext)
+    : Layer("EditorLayer"), m_engineContext{engineContext},
+      m_editorContext{editorContext},
+      m_logger{m_engineContext.GetSubsystem<Logger>()} {}
 void EditorLayer::OnAttach() {
   CommandExecutor &commandExecutor = m_editorContext.GetCommandExecutor();
   Scene &currentScene = m_editorContext.GetCurrentScene();
@@ -49,7 +51,7 @@ void EditorLayer::OnAttach() {
 
   for (auto &component : m_components) {
     if (!component->Init(m_engineContext)) {
-      m_engineContext.GetLogger().Error("[Editor] Component failed to init");
+      m_logger.Error("[Editor] Component failed to init");
     }
   }
 }
@@ -92,6 +94,13 @@ void EditorLayer::RegisterComponentEditors(
       [drawers](CameraComponent &component, EditorContext &) mutable {
         drawers.DrawCamera(component);
       });
+  m_componentRegistry.Register<MovementControllerComponent>(
+      "engine.movement", "Movement",
+      [](Entity &entity) {
+        entity.AddComponent<MovementControllerComponent>();
+      },
+      [drawers](MovementControllerComponent &component,
+                EditorContext &) mutable { drawers.DrawMovement(component); });
 }
 void EditorLayer::OnDetach() {
   for (auto &component : m_components) {

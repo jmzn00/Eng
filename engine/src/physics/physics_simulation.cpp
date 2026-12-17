@@ -44,6 +44,21 @@ void PhysicsSimulation::Stop() {
   m_bodies.clear();
   m_physicsAccumulator = 0.0f;
 }
+bool PhysicsSimulation::SetEntityLinearVelocity(std::uint32_t entityId,
+                                                glm::vec3 velocity) {
+  auto it = m_bodies.find(entityId);
+  if (it == m_bodies.end()) {
+    return false;
+  }
+  auto &body = it->second;
+  if (body.beingEdited || !b3Body_IsValid(body.bodyId) ||
+      b3Body_GetType(body.bodyId) != b3_dynamicBody) {
+    return false;
+  }
+
+  b3Body_SetLinearVelocity(body.bodyId, {velocity.x, velocity.y, velocity.z});
+  return true;
+}
 void PhysicsSimulation::Update(float dt, Scene &scene) {
 
   Stopwatch sw{};
@@ -54,11 +69,11 @@ void PhysicsSimulation::Update(float dt, Scene &scene) {
     return;
   }
   SynchronizeBodies(scene);
-  // Drop excess time after a stall so physics can't monopolize the next frame.
   m_physicsAccumulator =
       std::clamp(m_physicsAccumulator + dt, 0.0f, maxCatchUpTime);
 
   while (m_physicsAccumulator >= physicsStep) {
+    scene.FixedTick(physicsStep);
     b3World_Step(m_physicsWorld, physicsStep, 4);
     m_physicsAccumulator -= physicsStep;
   }
@@ -108,6 +123,17 @@ void PhysicsSimulation::SynchronizeBodies(Scene &scene) {
             physics->type == PhysicsBodyComponent::PhsycisBodyType::DYNAMIC;
         b3Body_SetType(body.bodyId, dynamic ? b3_dynamicBody : b3_staticBody);
         body.settings.type = physics->type;
+      }
+
+      if (physics->boxHalfExtents != body.settings.boxHalfExtents) {
+        b3ShapeId shapeId;
+        if (b3Body_GetShapes(body.bodyId, &shapeId, 1) == 1) {
+          const glm::vec3 half = physics->boxHalfExtents;
+          const b3BoxHull box = b3MakeBoxHull(half.x, half.y, half.z);
+          b3Shape_SetHull(shapeId, &box.base);
+          b3Body_ApplyMassFromShapes(body.bodyId);
+          body.settings.boxHalfExtents = half;
+        }
       }
       continue;
     }

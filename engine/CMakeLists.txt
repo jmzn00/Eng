@@ -6,6 +6,12 @@ file(GLOB_RECURSE ENGINE_SOURCES
 add_library(OpenGLEngine
     ${ENGINE_SOURCES}
 )
+find_package(Threads REQUIRED)
+target_include_directories(OpenGLEngine PUBLIC
+  "${CMAKE_CURRENT_SOURCE_DIR}/../dependencies/asio/include"
+)
+target_compile_definitions(OpenGLEngine PUBLIC ASIO_STANDALONE)
+target_link_libraries(OpenGLEngine PUBLIC Threads::Threads)
 
 target_include_directories(OpenGLEngine
     PUBLIC

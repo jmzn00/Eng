@@ -1,3 +1,4 @@
+#include "eng/entity/components/tickable_component.h"
 #include <eng/renderer/renderer.h>
 #include <eng/scene/scene.h>
 
@@ -44,6 +45,7 @@ void Scene::ReplaceEntities(std::vector<std::unique_ptr<Entity>> entities) {
     entity->m_scene = this;
   }
   MarkRenderablesDirty();
+  StartSimulation();
 }
 void Scene::ClearEntities() {
   StopSimulation();
@@ -139,7 +141,7 @@ void Scene::Render(const RenderCamera &camera, Framebuffer &scene,
   renderer.BeginScene(camera, m_environment);
 
   for (const auto &lr : m_lightRenderables) {
-    lr.light->position = lr.entity->Transform().GetPosition();
+    lr.light->position = glm::vec3(GetWorldTransform(*lr.entity)[3]);
     lr.light->direction = lr.entity->Transform().GetForward();
     renderer.SubmitLight(*lr.light);
   }
@@ -185,7 +187,13 @@ void Scene::BuildRenderableLists() {
     }
   }
 }
-void Scene::Update(float dt) { m_physics.Update(dt, *this); }
+void Scene::Update(float dt) {
+  m_physics.Update(dt, *this);
+  TickContent tick{dt};
+  for (auto &entity : m_entities) {
+    entity->Tick(tick);
+  }
+}
 void Scene::StartSimulation() { m_physics.Start(); }
 void Scene::StopSimulation() { m_physics.Stop(); }
 const std::vector<std::unique_ptr<Entity>> &Scene::GetEntities() const {

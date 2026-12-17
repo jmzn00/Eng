@@ -3,7 +3,7 @@
 #include "eng/entity/entity.h"
 #include "eng/renderer/render_camera.h"
 #include "eng/renderer/viewport.h"
-#include <chrono>
+#include "eng/time/stopwatch.h"
 #include <gtc/matrix_transform.hpp>
 
 namespace eng {
@@ -32,9 +32,7 @@ void SceneLayer::OnAttach() {
       });
 }
 void SceneLayer::Update(float dt) {
-  using Clock = std::chrono::steady_clock;
-  const auto start = Clock::now();
-
+  Stopwatch sw{};
   Viewport &viewport = m_editorContext.GetSceneViewport();
 
   UpdateCamera(dt, m_editorContext.GetSceneViewport());
@@ -80,10 +78,7 @@ void SceneLayer::Update(float dt) {
                      gameViewport.GetOutputTarget());
     }
   }
-
-  const double elapsedMs =
-      std::chrono::duration<double, std::milli>(Clock::now() - start).count();
-  Profiler::Get().AddCpuRenderMs(elapsedMs);
+  Profiler::Get().AddCpuRenderMs(sw.ElapsedMs());
 }
 void SceneLayer::UpdateCamera(float dt, Viewport &viewport) {
   if (!viewport.GetFocused())

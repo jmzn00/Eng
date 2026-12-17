@@ -1,6 +1,10 @@
+#include "GLFW/glfw3.h"
+#include "eng/window/window.h"
 #include <eng/core/engine.h>
 #include <eng/profiler/profiler.h>
 #include <iostream>
+
+#include "eng/graphics/opengl/opengl_graphics_device.h"
 
 namespace eng {
 void Engine::FrameBufferSizeCallback(GLFWwindow *window, int w, int h) {
@@ -33,59 +37,51 @@ bool Engine::Init(int width, int height) {
     std::cerr << "ENGINE::INIT: FAILED TO INIT GLFW\n";
     return false;
   }
-
-  glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
-  glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
-  glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-  glfwWindowHint(GLFW_FOCUSED, GLFW_TRUE);
-  glfwWindowHint(GLFW_FOCUS_ON_SHOW, GLFW_TRUE);
-
-  GLFWwindow *window = nullptr;
-  auto cleanup = [&]() {
-    if (m_window) {
-      m_window.reset();
-    } else if (window) {
-      glfwDestroyWindow(window);
-      window = nullptr;
-    }
-    glfwTerminate();
-  };
-
-  window = glfwCreateWindow(width, height, "ENG", nullptr, nullptr);
-  if (!window) {
-    cleanup();
-    std::cerr << "ENGINE::INIT: FAILED TO CREATE WINDOW\n";
+  GraphicsBackend backend = GraphicsBackend::OPEN_GL;
+  switch (backend) {
+  case GraphicsBackend::OPEN_GL:
+    m_graphicsDevice = std::make_unique<OpenGLGraphicsDevice>();
+    break;
+  case GraphicsBackend::VULKAN:
+    return false;
+  default:
     return false;
   }
-  glfwMakeContextCurrent(window);
+
+  m_window = std::make_unique<Window>(static_cast<uint32_t>(width),
+                                      static_cast<uint32_t>(height), backend);
+
+  if (!m_window->Create("ENG")) {
+    std::cerr << "[ENGINE] FAILED TO CREATE WINDOW";
+    return false;
+  }
+  glfwSetWindowUserPointer(m_window->GetNativeWindow(), this);
+  glfwSetFramebufferSizeCallback(m_window->GetNativeWindow(),
+                                 FrameBufferSizeCallback);
+
   if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
-    cleanup();
     std::cerr << "ENGINE::INIT: FAILED TO INIT GLAD\n";
     return false;
   }
-  glfwSetWindowUserPointer(window, this);
-
-  m_window = std::make_unique<Window>(window, static_cast<uint32_t>(width),
-                                      static_cast<uint32_t>(height));
-
-  glfwSetFramebufferSizeCallback(window, FrameBufferSizeCallback);
-  glfwSetScrollCallback(window, ScrollCallback);
-
   if (!m_graphicsApi.Init()) {
-    cleanup();
-    std::cerr << "ENGINE::INIT: FAILED TO INIT GRAPHICS API\n";
+    std::cerr << "[ENGINE] FAILED TO INIT GRAPHICS API\n";
     return false;
   }
-  if (!m_input.Init(window)) {
-    cleanup();
-    std::cerr << "ENGINE::INIT: FAILED TO INIT INPUT\n";
+  if (!m_input.Init(m_window->GetNativeWindow())) {
+    std::cerr << "[ENGINE] FAILED TO INIT INPUT\n";
     return false;
   }
 
   m_assets.Init();
-  m_renderer = std::make_unique<Renderer>(m_graphicsApi);
+  m_renderer = std::make_unique<Renderer>(*m_graphicsDevice, m_graphicsApi);
   m_context = std::make_unique<EngineContext>(
       *m_window, m_logger, m_graphicsApi, m_input, *m_renderer);
+
+  m_context->RegisterSubsystem(m_input);
+  m_context->RegisterSubsystem(*m_window);
+  m_context->RegisterSubsystem(m_logger);
+  m_context->RegisterSubsystem(m_graphicsApi);
+  m_context->RegisterSubsystem(*m_renderer);
 
   glGenQueries(1, &m_gpuQuery);
 

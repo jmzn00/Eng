@@ -1,17 +1,18 @@
-#include <eng/core/engine.h>
 #include "editor.h"
+#include <eng/core/engine.h>
 
-int main()
-{
-    eng::Engine engine{};
+enum class CustomMsgTypes : std::uint32_t { FireBullet, MovePlayer };
+int main() {
 
-    engine.SetApplication(std::make_unique<eng::Editor>());
+  eng::Engine engine{};
 
-    if (engine.Init(1920, 1080))
-    {
-        engine.Run();
-    }
+  engine.SetApplication(std::make_unique<eng::Editor>());
 
-    engine.Destroy();
-    return 0;
-}   
+  if (engine.Init(1920, 1080)) {
+    engine.Run();
+  }
+
+  engine.Destroy();
+
+  return 0;
+}

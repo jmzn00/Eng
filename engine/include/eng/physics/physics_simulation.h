@@ -14,7 +14,7 @@ class Scene;
 class Entity;
 class PhysicsSimulation final {
 public:
-  PhysicsSimulation() = default;
+  PhysicsSimulation(Scene &scene) : m_scene{scene} {};
   ~PhysicsSimulation();
   PhysicsSimulation(const PhysicsSimulation &) = delete;
   PhysicsSimulation &operator=(const PhysicsSimulation &) = delete;
@@ -29,12 +29,15 @@ public:
   void EndTransformEdit(std::uint32_t entityId,
                         const TransformComponent &transform);
 
+  bool SetEntityLinearVelocity(std::uint32_t entityId, glm::vec3 velocity);
+
 private:
   struct RuntimeBody {
     b3BodyId bodyId;
     PhysicsBodyComponent settings;
     bool beingEdited = false;
   };
+  Scene &m_scene;
   b3WorldId m_physicsWorld = b3_nullWorldId;
   float m_physicsAccumulator = 0.0f;
 

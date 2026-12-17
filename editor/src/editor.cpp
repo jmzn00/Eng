@@ -4,6 +4,9 @@
 #include <deadlock_layer.h>
 #include <eng/game/game_layer.h>
 
+#include "eng/core/logger.h"
+#include "eng/window/window.h"
+
 namespace eng {
 bool Editor::Init(EngineContext &ctx) {
   m_engineContext = &ctx;
@@ -16,17 +19,28 @@ bool Editor::Init(EngineContext &ctx) {
   m_commandExecutor =
       std::make_unique<CommandExecutor>(m_commands, *m_commandContext);
 
-  m_editorViewport.Create(ctx.GetWindow().GetWidth(),
-                          ctx.GetWindow().GetHeight());
-  if (!m_gameViewport.Create(1, 1)) {
-    ctx.GetLogger().Error("[Editor] Failed to create the Game viewport");
+  Logger *logger = m_engineContext->TryGetSubsystem<Logger>();
+  if (!logger) {
+    return false;
   }
+  Window *window = m_engineContext->TryGetSubsystem<Window>();
+  if (!window) {
+    logger->Error("[EDITOR] WINDOW IS NULLPTR");
+    return false;
+  }
+
+  if (!m_editorViewport.Create(window->GetWidth(), window->GetHeight())) {
+    logger->Error("[EDITOR] FAILED TO CREATE EDITOR VIEWPORT");
+  }
+  if (!m_gameViewport.Create(1, 1)) {
+    logger->Error("[EDITOR] FAILED TO CREATE GAME VIEWPORT");
+  }
+
   m_editorContext = std::make_unique<EditorContext>(
       *m_commandExecutor, *m_currentScene, m_editorViewport, m_gameViewport);
 
   PushOverlay(m_imguiLayer);
-  //  PushLayer(new GameLayer(ctx, *m_currentScene));
-  //  PushLayer(new DeadlockLayer(*m_currentScene));
+  PushLayer(new GameLayer(ctx, *m_currentScene));
   PushLayer(new SceneLayer(ctx, *m_currentScene, *m_editorContext));
   PushLayer(new EditorLayer(ctx, *m_editorContext));
 

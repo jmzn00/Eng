@@ -1,33 +1,37 @@
 #ifndef WINDOW_H
 #define WINDOW_H
+
 #include <GLFW/glfw3.h>
-#include <glad/glad.h>
 #include <cstdint>
+#include <glad/glad.h>
+#include <string>
 
-namespace eng
-{
-	class Window
-	{
-	public:		
-		explicit Window(GLFWwindow* window, uint32_t width, uint32_t height);
-		~Window();
-		Window(const Window&) = delete;
-		Window(Window&&) = delete;
-		Window& operator=(const Window&) = delete;
-		Window& operator=(Window&&) = delete;
+namespace eng {
+enum class GraphicsBackend { OPEN_GL, VULKAN };
+class Window {
+public:
+  explicit Window(uint32_t width, uint32_t height, GraphicsBackend backend);
+  ~Window();
+  Window(const Window &) = delete;
+  Window(Window &&) = delete;
+  Window &operator=(const Window &) = delete;
+  Window &operator=(Window &&) = delete;
 
-		void Focus();
-		void SetSize(uint32_t width, uint32_t height);
-		uint32_t GetWidth() const;
-		uint32_t GetHeight() const;
-		float GetAspect() const;
+  bool Create(const std::string title);
+  void Focus();
+  void SetSize(uint32_t width, uint32_t height);
+  uint32_t GetWidth() const;
+  uint32_t GetHeight() const;
+  float GetAspect() const;
 
-		GLFWwindow* GetNativeWindow() const;
-	private:
-		GLFWwindow* m_window;
-		uint32_t m_width;
-		uint32_t m_height;
-		float m_aspect;
-	};
-}
+  GLFWwindow *GetNativeWindow() const;
+
+private:
+  GLFWwindow *m_window = nullptr;
+  uint32_t m_width;
+  uint32_t m_height;
+  GraphicsBackend m_backend;
+  float m_aspect;
+};
+} // namespace eng
 #endif // !WINDOW_H

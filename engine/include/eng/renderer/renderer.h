@@ -32,10 +32,13 @@
 
 #include <eng/entity/components/light/light_component.h>
 
+#include "eng/graphics/graphics_device.h"
+#include "eng/renderer/buffer/uniform_buffer.h"
+
 namespace eng {
 class Renderer {
 public:
-  Renderer(GraphicsAPI &gapi) : m_graphicsAPI{gapi} {
+  Renderer(GraphicsDevice &device, GraphicsAPI &gapi) : m_graphicsAPI{gapi} {
     ENG_ASSERT(m_instance == nullptr, "Renderer instance exists");
     m_instance = this;
 
@@ -46,12 +49,7 @@ public:
     AddPass<PostProcessPass>();
     // AddPass<DebugPass>();
 
-    glGenBuffers(1, &m_cameraUbo);
-    glBindBuffer(GL_UNIFORM_BUFFER, m_cameraUbo);
-    glBufferData(GL_UNIFORM_BUFFER, 2 * sizeof(glm::mat4), nullptr,
-                 GL_DYNAMIC_DRAW);
-    glBindBufferBase(GL_UNIFORM_BUFFER, 0, m_cameraUbo);
-    glBindBuffer(GL_UNIFORM_BUFFER, 0);
+    m_cameraUbo = device.CreateUniformBuffer(2 * sizeof(glm::mat4));
   }
   static Renderer &Get() { return *m_instance; }
 
@@ -109,7 +107,8 @@ public:
       break;
     }
   }
-  void BeginScene(const RenderCamera &camera, const SceneEnvironment &environment) {
+  void BeginScene(const RenderCamera &camera,
+                  const SceneEnvironment &environment) {
     m_environment = &environment;
     m_camera = &camera;
 
@@ -151,12 +150,10 @@ public:
     Framebuffer::Bind(sceneTarget);
     m_graphicsAPI.ClearBuffers();
 
-    glBindBuffer(GL_UNIFORM_BUFFER, m_cameraUbo);
-    glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(glm::mat4),
-                    glm::value_ptr(m_camera->projection));
-    glBufferSubData(GL_UNIFORM_BUFFER, sizeof(glm::mat4), sizeof(glm::mat4),
-                    glm::value_ptr(m_camera->view));
-
+    m_cameraUbo->SetData(glm::value_ptr(m_camera->projection),
+                         sizeof(glm::mat4), 0);
+    m_cameraUbo->SetData(glm::value_ptr(m_camera->view), sizeof(glm::mat4),
+                         sizeof(glm::mat4));
     m_environment->skybox->Bind(skyboxUnit);
 
     for (auto &pass : m_passes) {
@@ -209,7 +206,7 @@ private:
 
   RenderQueue m_renderQueue;
 
-  GLuint m_cameraUbo{0};
+  std::unique_ptr<UniformBuffer> m_cameraUbo;
 };
 } // namespace eng
 #endif // !RENDERER_H

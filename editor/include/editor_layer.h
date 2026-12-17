@@ -23,7 +23,7 @@
 namespace eng {
 class EditorLayer : public Layer {
 public:
-  EditorLayer(EngineContext &ctx, EditorContext &editorContext);
+  EditorLayer(EngineContext &engineContext, EditorContext &editorContext);
   virtual ~EditorLayer() = default;
 
   virtual void OnAttach() override;
@@ -38,8 +38,9 @@ private:
   bool m_dockLayoutBuilt = false;
   std::optional<std::uint32_t> m_transformEditEntityId;
 
-  EditorContext &m_editorContext;
   EngineContext &m_engineContext;
+  EditorContext &m_editorContext;
+  Logger &m_logger;
 
   std::unique_ptr<SceneSerializer> m_sceneSerializer;
   std::vector<std::unique_ptr<IEditorComponent>> m_components;

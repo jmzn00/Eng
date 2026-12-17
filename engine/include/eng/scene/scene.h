@@ -1,5 +1,6 @@
 #ifndef SCENE_H
 #define SCENE_H
+#include "eng/entity/components/tickable_component.h"
 #include <eng/core/engine_context.h>
 #include <eng/entity/components.h>
 #include <eng/entity/entity.h>
@@ -68,8 +69,16 @@ public:
     return nullptr;
   }
 
+  void FixedTick(float dt) {
+    auto &input = m_engineContext.GetInput();
+
+    for (const auto &entity : m_entities) {
+      entity->FixedTick(FixedTickContent{*entity, input, m_physics, dt});
+    }
+  }
+
 private:
-  PhysicsSimulation m_physics{};
+  PhysicsSimulation m_physics{*this};
 
   SceneEnvironment m_environment{};
   std::vector<std::unique_ptr<Entity>> m_entities{};

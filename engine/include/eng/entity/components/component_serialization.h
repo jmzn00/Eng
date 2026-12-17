@@ -5,6 +5,7 @@
 #include "eng/entity/components/light/light_component_serialization.h"
 #include "eng/entity/components/mesh/mesh_component_serialization.h"
 #include "eng/entity/components/model/model_component_serialization.h"
+#include "eng/entity/components/physics_body/physics_body_component_serialization.h"
 #include "eng/entity/entity.h"
 #include <nlohmann/json.hpp>
 #include <stdexcept>
@@ -27,11 +28,18 @@ public:
       }
       entityJson["model"] = EncodeModel(*model);
     }
+    if (const auto *physics = entity.TryGetComponent<PhysicsBodyComponent>()) {
+      entityJson["physics"] = EncodePhysics(*physics);
+    }
   }
   void ReadComponents(Entity &entity, const nlohmann::json &entityJson) {
     if (const auto light = entityJson.find("light");
         light != entityJson.end()) {
       entity.AddComponent<LightComponent>(DecodeLight(*light));
+    }
+    if (const auto physics = entityJson.find("physics");
+        physics != entityJson.end()) {
+      entity.AddComponent<PhysicsBodyComponent>(DecodePhysics(*physics));
     }
     if (entityJson.contains("mesh")) {
       entity.AddComponent<MeshComponent>(DecodeMesh(entityJson));
