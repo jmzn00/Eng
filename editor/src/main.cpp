@@ -1,14 +1,24 @@
 #include "editor.h"
-#include <eng/core/engine.h>
+#include "eng/core/engine.h"
+#include "eng/platform/launch_options.h"
 
-enum class CustomMsgTypes : std::uint32_t { FireBullet, MovePlayer };
-int main() {
+int main(int argc, char **argv) {
 
-  eng::Engine engine{};
-
+  eng::LaunchOptions options{};
+  if (!eng::ParseArgs(argc, argv, options)) {
+    std::cerr << "Use --help to see available arguments" << '\n';
+    return 1;
+  }
+  if (options.help) {
+    std::cout << "Usage:\n"
+              << " --width <pixels> (default: 1920)\n"
+              << " --height <pixels> (default: 1080)\n"
+              << " --help\n";
+  }
+  eng::Engine engine{options};
   engine.SetApplication(std::make_unique<eng::Editor>());
 
-  if (engine.Init(1920, 1080)) {
+  if (engine.Init()) {
     engine.Run();
   }
 

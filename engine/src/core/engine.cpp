@@ -1,4 +1,5 @@
 #include "GLFW/glfw3.h"
+#include "eng/platform/launch_options.h"
 #include "eng/window/window.h"
 #include <eng/core/engine.h>
 #include <eng/profiler/profiler.h>
@@ -27,7 +28,8 @@ void Engine::ScrollCallback(GLFWwindow *window, double xo, double yo) {
   }
   engine->m_input.AddScroll(static_cast<float>(xo), static_cast<float>(yo));
 }
-bool Engine::Init(int width, int height) {
+Engine::Engine(LaunchOptions &options) : m_options{options} {}
+bool Engine::Init() {
   if (!m_application) {
     std::cerr << "ENGINE::INIT: NO APPLICATION";
     return false;
@@ -48,8 +50,9 @@ bool Engine::Init(int width, int height) {
     return false;
   }
 
-  m_window = std::make_unique<Window>(static_cast<uint32_t>(width),
-                                      static_cast<uint32_t>(height), backend);
+  m_window = std::make_unique<Window>(static_cast<uint32_t>(m_options.width),
+                                      static_cast<uint32_t>(m_options.height),
+                                      backend);
 
   if (!m_window->Create("ENG")) {
     std::cerr << "[ENGINE] FAILED TO CREATE WINDOW";

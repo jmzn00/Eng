@@ -1,6 +1,7 @@
 #ifndef ENGINE_H
 #define ENGINE_H
 #include "eng/graphics/graphics_device.h"
+#include "eng/platform/launch_options.h"
 #include <eng/core/application.h>
 #include <eng/core/engine_context.h>
 #include <eng/core/logger.h>
@@ -18,7 +19,7 @@
 namespace eng {
 class Engine {
 public:
-  Engine() {}
+  explicit Engine(LaunchOptions &options);
 
 private:
   Engine(const Engine &) = delete;
@@ -32,13 +33,15 @@ private:
                              double yOffset);
 
 public:
-  bool Init(int width, int height);
+  bool Init();
   void Run();
   void Destroy();
   void SetApplication(std::unique_ptr<Application> app);
   Application *GetApplication();
 
 private:
+  LaunchOptions &m_options;
+
   std::unique_ptr<EngineContext> m_context;
   std::unique_ptr<Application> m_application;
   std::unique_ptr<Renderer> m_renderer;

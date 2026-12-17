@@ -3,22 +3,15 @@
 
 #include "editor_component.h"
 #include "editor_context.h"
+#include "eng/core/engine_context.h"
 #include "eng/core/layer.h"
-#include <eng/core/engine_context.h>
-
-#include <eng/command/command_executor.h>
-
-#include <memory>
-#include <optional>
-#include <vector>
+#include "eng/scene/scene_serializer.h"
+#include "entity_component_registry.h"
 
 #include <imgui.h>
 #include <imgui_internal.h>
-
-#include <eng/scene/scene_serializer.h>
-
-#include "component_properties_drawers.h"
-#include "entity_component_registry.h"
+#include <memory>
+#include <vector>
 
 namespace eng {
 class EditorLayer : public Layer {
@@ -36,7 +29,6 @@ private:
   void RegisterComponentEditors(ComponentPropertiesDrawers &drawers);
   void BuildDefaultDockLayout(ImGuiID dockspaceId, const ImVec2 &dockspaceSize);
   bool m_dockLayoutBuilt = false;
-  std::optional<std::uint32_t> m_transformEditEntityId;
 
   EngineContext &m_engineContext;
   EditorContext &m_editorContext;

@@ -2,23 +2,19 @@
 #include <imgui.h>
 #include <string>
 namespace eng {
-Console::Console(CommandExecutor &commandExecutor)
-    : m_commandExecutor{commandExecutor} {}
-bool Console::Init(EngineContext &ctx) {
-  m_logger = &ctx.GetLogger();
-  auto &history = m_logger->GetMessageHistory();
+Console::Console(CommandExecutor &commandExecutor, Logger &logger)
+    : m_commandExecutor{commandExecutor}, m_logger{logger} {}
+bool Console::Init() {
+  auto &history = m_logger.GetMessageHistory();
   for (auto &msg : history) {
     m_messages.push_back(msg);
   }
 
-  m_logger->AddSink(*this);
+  m_logger.AddSink(*this);
 
   return true;
 }
-void Console::Destroy() {
-  if (m_logger)
-    m_logger->RemoveSink(*this);
-}
+void Console::Destroy() { m_logger.RemoveSink(*this); }
 void Console::Write(const Message &message) {
   m_messages.push_back(message);
 
@@ -26,21 +22,10 @@ void Console::Write(const Message &message) {
 }
 void Console::Draw() {
   ImGuiViewport *viewport = ImGui::GetMainViewport();
-
   float height = viewport->Size.y * 0.25f;
-
-  // ImGui::SetNextWindowPos(
-  //     ImVec2(
-  //         viewport->Pos.x,
-  //         viewport->Pos.y + viewport->Size.y - height
-  //     )
-  //);
-
   ImGui::SetNextWindowSize(ImVec2(viewport->Size.x, height));
-
   ImGui::Begin("Console", nullptr, ImGuiWindowFlags_NoCollapse);
 
-  // Message area
   ImGui::BeginChild(
       "ConsoleMessages", ImVec2(0, -ImGui::GetFrameHeightWithSpacing()),
       ImGuiChildFlags_Borders, ImGuiWindowFlags_HorizontalScrollbar);
@@ -78,19 +63,6 @@ void Console::Draw() {
 
   if (ImGui::InputText("##ConsoleInput", m_input, IM_ARRAYSIZE(m_input),
                        ImGuiInputTextFlags_EnterReturnsTrue)) {
-    // if (std::strcmp(m_input, "warning") == 0)
-    //{
-    //     Write(Message{ Level::Warning, m_input });
-    // }
-    // else if (std::strcmp(m_input, "error") == 0)
-    //{
-    //     Write(Message{ Level::Error, m_input });
-    // }
-    // else
-    //{
-    //     Write(Message{ Level::Info, m_input });
-    // }
-
     const CommandResult result = m_commandExecutor.Submit(m_input);
 
     Write({result.succeeded ? Level::Info : Level::Error, result.message});

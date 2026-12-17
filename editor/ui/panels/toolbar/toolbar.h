@@ -15,8 +15,8 @@ namespace eng {
 class Toolbar : public IEditorComponent {
 public:
   Toolbar(CommandExecutor &commandExecutor, SceneSerializer &sceneSerializer,
-          Scene &scene, EditorContext &editorContext);
-  bool Init(EngineContext &ctx) override;
+          Scene &scene, EditorContext &editorContext, Logger &logger);
+  bool Init() override;
   void Update(float dt) override;
   void Draw() override;
   void Destroy() override;
@@ -33,7 +33,7 @@ private:
   bool m_showNewScenePopup = false;
   bool m_showOpenScenePopup = false;
   char m_newSceneName[128] = {};
-  Logger *m_logger;
+  Logger &m_logger;
 };
 } // namespace eng
 #endif

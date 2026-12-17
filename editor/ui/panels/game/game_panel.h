@@ -2,7 +2,6 @@
 #define GAME_PANEL_H
 
 #include "editor_component.h"
-#include "eng/core/engine_context.h"
 #include "eng/renderer/viewport.h"
 #include "eng/scene/scene.h"
 
@@ -12,7 +11,7 @@ class GamePanel final : public IEditorComponent {
 public:
   explicit GamePanel(Scene &scene, Viewport &viewport)
       : m_scene{scene}, m_viewport{viewport} {}
-  bool Init(EngineContext &ctx) override;
+  bool Init() override;
   void Update(float dt) override;
   void Draw() override;
   void Destroy() override;

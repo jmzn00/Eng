@@ -9,24 +9,21 @@
 
 #include "entity_component_registry.h"
 
-namespace eng
-{
-	class PropertiesPanel : public IEditorComponent
-	{
-	public:
-		PropertiesPanel(Scene& scene, EditorContext& editorContext,
-			EntityComponentRegistry& components);
-		bool Init(EngineContext& engineContext) override;
-		void Update(float dt) override;
-		void Draw() override;
-		void Destroy() override;
-	private:
-		EditorContext& m_editorContext;
-		Scene& m_scene;
+namespace eng {
+class PropertiesPanel : public IEditorComponent {
+public:
+  PropertiesPanel(Scene &scene, EditorContext &editorContext,
+                  EntityComponentRegistry &components, Logger &log);
+  bool Init() override;
+  void Update(float dt) override;
+  void Draw() override;
+  void Destroy() override;
 
-		Logger* m_log = nullptr;
-
-		EntityComponentRegistry& m_components;
-	};
-}
+private:
+  Scene &m_scene;
+  EditorContext &m_editorContext;
+  EntityComponentRegistry &m_components;
+  Logger &m_log;
+};
+} // namespace eng
 #endif // !PROPERTIES_PANEL_H

@@ -6,12 +6,10 @@
 
 namespace eng {
 Inspector::Inspector(Scene &scene, EditorContext &editorContext,
-                     CommandExecutor &executor)
-    : m_scene{scene}, m_editorContext{editorContext}, m_executor{executor} {}
-bool Inspector::Init(EngineContext &ctx) {
-  m_log = &ctx.GetLogger();
-  return true;
-}
+                     CommandExecutor &executor, Logger &log)
+    : m_scene{scene}, m_editorContext{editorContext}, m_executor{executor},
+      m_log{log} {}
+bool Inspector::Init() { return true; }
 void Inspector::Destroy() {}
 void Inspector::Draw() {
   ImGui::Begin("Inspector", nullptr, ImGuiWindowFlags_NoCollapse);

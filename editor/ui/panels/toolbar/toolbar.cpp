@@ -13,14 +13,10 @@ std::filesystem::path SceneFilePath(const std::string &name) {
 namespace eng {
 Toolbar::Toolbar(CommandExecutor &commandExecutor,
                  SceneSerializer &sceneSerializer, Scene &scene,
-                 EditorContext &editorContext)
+                 EditorContext &editorContext, Logger &logger)
     : m_commandExecutor{commandExecutor}, m_sceneSerialzier{sceneSerializer},
-      m_scene{scene}, m_editorContext(editorContext) {}
-bool Toolbar::Init(EngineContext &engineContext) {
-  m_logger = &engineContext.GetLogger();
-
-  return true;
-}
+      m_scene{scene}, m_editorContext{editorContext}, m_logger{logger} {}
+bool Toolbar::Init() { return true; }
 void Toolbar::Destroy() {}
 void Toolbar::Draw() {
   ImGuiViewport *viewport = ImGui::GetMainViewport();

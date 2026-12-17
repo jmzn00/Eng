@@ -3,7 +3,7 @@
 
 namespace eng {
 ProfilerPanel::ProfilerPanel() {}
-bool ProfilerPanel::Init(EngineContext &) { return true; }
+bool ProfilerPanel::Init() { return true; }
 void ProfilerPanel::Destroy() {}
 void ProfilerPanel::Draw() {
   if (ImGui::Begin("Profiler")) {

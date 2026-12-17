@@ -5,14 +5,11 @@
 
 namespace eng {
 PropertiesPanel::PropertiesPanel(Scene &scene, EditorContext &editorContext,
-                                 EntityComponentRegistry &components)
-    : m_scene{scene}, m_editorContext{editorContext}, m_components{components} {
-}
-bool PropertiesPanel::Init(EngineContext &engineContext) {
-  m_log = &engineContext.GetLogger();
-
-  return true;
-}
+                                 EntityComponentRegistry &components,
+                                 Logger &logger)
+    : m_scene{scene}, m_editorContext{editorContext}, m_components{components},
+      m_log{logger} {}
+bool PropertiesPanel::Init() { return true; }
 void PropertiesPanel::Destroy() {}
 void PropertiesPanel::Update(float) {}
 void PropertiesPanel::Draw() {
