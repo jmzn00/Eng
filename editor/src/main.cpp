@@ -6,7 +6,7 @@ int main(int argc, char **argv) {
 
   eng::LaunchOptions options{};
   if (!eng::ParseArgs(argc, argv, options)) {
-    std::cerr << "Use --help to see available arguments" << '\n';
+    std::cerr << "use --help to see available arguments" << '\n';
     return 1;
   }
   if (options.help) {
