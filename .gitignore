@@ -41,3 +41,6 @@ imgui.ini
 
 # Engine stuff
 *.scene.json
+
+#misc
+*.md

@@ -12,7 +12,8 @@ void ViewportPanel::Update(float) {}
 void ViewportPanel::UpdateCamera(float) {}
 
 void ViewportPanel::Draw() {
-  if (ImGui::Begin("Viewport")) {
+  const std::string windowName = MakeViewportWindowName(m_viewport);
+  if (ImGui::Begin(windowName.c_str())) {
     const ImVec2 size = ImGui::GetContentRegionAvail();
 
     const auto width =
@@ -22,8 +23,9 @@ void ViewportPanel::Draw() {
 
     m_viewport.RequestResize(width, height);
 
-    ImGui::Image(static_cast<ImTextureID>(m_viewport.GetOutputTexture()), size,
-                 ImVec2(0, 1), ImVec2(1, 0));
+    ImGui::Image(static_cast<ImTextureID>(
+                     m_viewport.GetRenderViewport().GetOutputTexture()),
+                 size, ImVec2(0, 1), ImVec2(1, 0));
 
     bool hovered = ImGui::IsWindowHovered();
     bool rmbHeld = ImGui::IsMouseDown(ImGuiMouseButton_Right);
@@ -33,8 +35,6 @@ void ViewportPanel::Draw() {
 
     if (!rmbHeld && m_focused)
       m_focused = false;
-
-    m_viewport.SetFocused(m_focused);
   }
   ImGui::End();
 }

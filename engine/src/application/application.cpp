@@ -1,5 +1,6 @@
-#include <eng/core/application.h>
-#include <eng/debug/assert.h>
+#include "eng/application/application.h"
+#include "eng/debug/assert.h"
+
 namespace eng {
 void Application::SetNeedsToBeClosed(bool value) { m_needsToBeClosed = value; }
 bool Application::NeedsToBeClosed() const { return m_needsToBeClosed; }

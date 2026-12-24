@@ -1,10 +1,9 @@
 #include "editor.h"
 #include "editor_layer.h"
 #include "scene_layer.h"
-#include <deadlock_layer.h>
-#include <eng/game/game_layer.h>
 
 #include "eng/core/logger.h"
+#include "eng/game/game_layer.h"
 #include "eng/window/window.h"
 
 namespace eng {
@@ -19,25 +18,20 @@ bool Editor::Init(EngineContext &ctx) {
   m_commandExecutor =
       std::make_unique<CommandExecutor>(m_commands, *m_commandContext);
 
-  Logger *logger = m_engineContext->TryGetSubsystem<Logger>();
-  if (!logger) {
-    return false;
-  }
-  Window *window = m_engineContext->TryGetSubsystem<Window>();
-  if (!window) {
-    logger->Error("[EDITOR] WINDOW IS NULLPTR");
-    return false;
-  }
+  Logger &logger = m_engineContext->GetSubsystem<Logger>();
+  Window &window = m_engineContext->GetSubsystem<Window>();
 
-  if (!m_editorViewport.Create(window->GetWidth(), window->GetHeight())) {
-    logger->Error("[EDITOR] FAILED TO CREATE EDITOR VIEWPORT");
+  for (std::uint32_t i = 0; i < 4; ++i) {
+    auto viewport = std::make_unique<EditorViewport>(i + 1);
+    if (!viewport->Create(window.GetWidth(), window.GetHeight())) {
+      logger.Error("[EDITOR] FAILED TO CREATE VIEWPORT");
+      return false;
+    }
+    viewport->SetViewPreset(static_cast<ViewPreset>(i));
+    m_editorViewports.push_back(std::move(viewport));
   }
-  if (!m_gameViewport.Create(1, 1)) {
-    logger->Error("[EDITOR] FAILED TO CREATE GAME VIEWPORT");
-  }
-
   m_editorContext = std::make_unique<EditorContext>(
-      *m_commandExecutor, *m_currentScene, m_editorViewport, m_gameViewport);
+      *m_commandExecutor, *m_currentScene, m_editorViewports);
 
   PushOverlay(m_imguiLayer);
   PushLayer(new GameLayer(ctx, *m_currentScene));

@@ -1,20 +1,19 @@
 #ifndef ENGINE_H
 #define ENGINE_H
+#include "eng/application/application.h"
+#include "eng/asset/asset_manager.h"
+#include "eng/core/engine_context.h"
+#include "eng/core/logger.h"
+#include "eng/graphics/graphics_api.h"
 #include "eng/graphics/graphics_device.h"
+#include "eng/input/input.h"
 #include "eng/platform/launch_options.h"
-#include <eng/core/application.h>
-#include <eng/core/engine_context.h>
-#include <eng/core/logger.h>
-#include <eng/graphics/graphics_api.h>
-#include <eng/graphics/shader_program.h>
-#include <eng/input/input.h>
-#include <eng/renderer/renderer.h>
-#include <eng/time/time.h>
-#include <eng/window/window.h>
+#include "eng/renderer/renderer.h"
+#include "eng/time/time.h"
+#include "eng/window/window.h"
+
 #include <glad/glad.h>
 #include <memory>
-
-#include <eng/asset/asset_manager.h>
 
 namespace eng {
 class Engine {

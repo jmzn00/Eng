@@ -7,13 +7,16 @@
 #include <eng/renderer/viewport.h>
 #include <eng/scene/scene.h>
 
+#include "viewport/editor_viewport.h"
+#include <vector>
+
 namespace eng {
 class EditorContext {
 public:
   EditorContext(CommandExecutor &commandExecutor, Scene &scene,
-                Viewport &sceneViewport, Viewport &gameViewport)
+                std::vector<std::unique_ptr<EditorViewport>> &editorViewports)
       : m_commandExecutor{commandExecutor}, m_currentScene{scene},
-        m_sceneViewport{sceneViewport}, m_gameViewport(gameViewport) {}
+        m_editorViewports{editorViewports} {}
 
   void SetSelectedEntityId(std::uint32_t entityId) {
     m_selectedEntityId = entityId;
@@ -21,17 +24,15 @@ public:
   std::uint32_t GetSelectedEntityId() const { return m_selectedEntityId; }
   CommandExecutor &GetCommandExecutor() const { return m_commandExecutor; }
   Scene &GetCurrentScene() const { return m_currentScene; }
-  Viewport &GetSceneViewport() { return m_sceneViewport; }
-  Viewport &GetGameViewport() { return m_gameViewport; }
-  Camera &GetEditorCamera() { return m_editorCamera; }
+  std::vector<std::unique_ptr<EditorViewport>> &GetEditorViewports() {
+    return m_editorViewports;
+  }
 
 private:
-  Viewport &m_gameViewport;
-  Viewport &m_sceneViewport;
   std::uint32_t m_selectedEntityId{};
   CommandExecutor &m_commandExecutor;
   Scene &m_currentScene;
-  Camera m_editorCamera{};
+  std::vector<std::unique_ptr<EditorViewport>> &m_editorViewports;
 };
 } // namespace eng
 #endif // !EDITOR_CONTEXT_H

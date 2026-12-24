@@ -1,9 +1,9 @@
 #ifndef DEADLOCK_LAYER
 #define DEADLOCK_LAYER
 
-#include <eng/core/layer.h>
-#include <eng/entity/entity.h>
-#include <eng/scene/scene.h>
+#include "eng/entity/entity.h"
+#include "eng/layer/layer.h"
+#include "eng/scene/scene.h"
 
 #include <netinet/in.h>
 #include <sys/socket.h>

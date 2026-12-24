@@ -1,10 +1,9 @@
 #ifndef GAME_LAYER_H
 #define GAME_LAYER_H
 
-#include <eng/camera/camera.h>
-#include <eng/core/engine_context.h>
-#include <eng/core/layer.h>
-#include <eng/scene/scene.h>
+#include "eng/core/engine_context.h"
+#include "eng/layer/layer.h"
+#include "eng/scene/scene.h"
 
 namespace eng {
 class GameLayer final : public Layer {

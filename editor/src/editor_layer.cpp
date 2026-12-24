@@ -2,6 +2,7 @@
 #include "editor_context.h"
 #include "eng/core/engine_context.h"
 
+#include "imgui.h"
 #include "panels/console/console.h"
 #include "panels/game/game_panel.h"
 #include "panels/inspector/inspector.h"
@@ -35,14 +36,13 @@ void EditorLayer::OnAttach() {
       std::make_unique<Toolbar>(commandExecutor, *m_sceneSerializer,
                                 currentScene, m_editorContext, m_logger));
   m_components.push_back(std::make_unique<ProfilerPanel>());
-  m_components.push_back(std::make_unique<ViewportPanel>(
-      currentScene, m_editorContext.GetSceneViewport()));
-
-  m_components.push_back(std::make_unique<GamePanel>(
-      currentScene, m_editorContext.GetGameViewport()));
 
   m_components.push_back(std::make_unique<PostProcessPanel>(commandExecutor));
 
+  for (auto &viewport : m_editorContext.GetEditorViewports()) {
+    m_components.push_back(
+        std::make_unique<ViewportPanel>(currentScene, *viewport));
+  }
   for (auto &component : m_components) {
     if (!component->Init()) {
       m_logger.Error("[EDITOR] COMPONENT FAILED TO INIT");
@@ -85,13 +85,35 @@ void EditorLayer::BuildDefaultDockLayout(ImGuiID dockspaceId,
   ImGui::DockBuilderSplitNode(mainNode, ImGuiDir_Down, 0.25f, &bottomNode,
                               &mainNode);
 
+  ImGuiID centerLeft = 0;
+  ImGuiID centerRight = 0;
+
+  ImGui::DockBuilderSplitNode(mainNode, ImGuiDir_Left, 0.5f, &centerLeft,
+                              &centerRight);
+
+  ImGuiID topLeft = 0;
+  ImGuiID btmLeft = 0;
+  ImGuiID topRight = 0;
+  ImGuiID btmRight = 0;
+
+  ImGui::DockBuilderSplitNode(centerLeft, ImGuiDir_Up, 0.5f, &topLeft,
+                              &btmLeft);
+  ImGui::DockBuilderSplitNode(centerRight, ImGuiDir_Up, 0.5f, &topRight,
+                              &btmRight);
+
   ImGui::DockBuilderDockWindow("Inspector", leftNode);
   ImGui::DockBuilderDockWindow("Properties", rightTopNode);
   ImGui::DockBuilderDockWindow("Profiler", rightBottomNode);
   ImGui::DockBuilderDockWindow("Console", bottomNode);
-  ImGui::DockBuilderDockWindow("Viewport", mainNode);
-  ImGui::DockBuilderDockWindow("Game", bottomNode);
   ImGui::DockBuilderDockWindow("PostProcess", rightTopNode);
+
+  const ImGuiID quadrants[] = {topLeft, topRight, btmLeft, btmRight};
+  const auto &viewports = m_editorContext.GetEditorViewports();
+  for (std::size_t i = 0; i < viewports.size() && i < 4; ++i) {
+    const std::string name = MakeViewportWindowName(*viewports[i]);
+
+    ImGui::DockBuilderDockWindow(name.c_str(), quadrants[i]);
+  }
 
   ImGui::DockBuilderFinish(dockspaceId);
 }

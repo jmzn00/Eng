@@ -1,19 +1,18 @@
 #ifndef EDITOR_H
 #define EDITOR_H
 
-#include <eng/core/application.h>
-
-#include <eng/command/command_context.h>
-#include <eng/command/command_executor.h>
-#include <eng/command/command_registry.h>
-#include <eng/renderer/viewport.h>
-
-#include <eng/scene/scene.h>
-
 #include "editor_component.h"
 #include "editor_context.h"
+#include "eng/application/application.h"
+#include "eng/command/command_context.h"
+#include "eng/command/command_executor.h"
+#include "eng/command/command_registry.h"
+#include "eng/renderer/viewport.h"
+#include "eng/scene/scene.h"
+#include "viewport/editor_viewport.h"
 
 #include <memory>
+#include <vector>
 
 namespace eng {
 class Editor : public Application {
@@ -34,9 +33,7 @@ private:
   std::unique_ptr<CommandExecutor> m_commandExecutor;
 
   std::unique_ptr<Scene> m_currentScene;
-
-  Viewport m_editorViewport;
-  Viewport m_gameViewport;
+  std::vector<std::unique_ptr<EditorViewport>> m_editorViewports;
 };
 } // namespace eng
 #endif // !EDITOR_H

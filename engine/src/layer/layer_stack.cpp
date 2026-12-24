@@ -1,5 +1,6 @@
+#include "eng/layer/layer_stack.h"
 #include <algorithm>
-#include <eng/core/layer_stack.h>
+
 namespace eng {
 LayerStack::~LayerStack() {
   for (Layer *layer : m_layers) {
