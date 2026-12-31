@@ -1,9 +1,8 @@
-#include "editor.h"
+#include "editor/include/editor.h"
 #include "eng/core/engine.h"
 #include "eng/platform/launch_options.h"
 
 int main(int argc, char **argv) {
-
   eng::LaunchOptions options{};
   if (!eng::ParseArgs(argc, argv, options)) {
     std::cerr << "use --help to see available arguments" << '\n';
@@ -14,6 +13,7 @@ int main(int argc, char **argv) {
               << " --width <pixels> (default: 1920)\n"
               << " --height <pixels> (default: 1080)\n"
               << " --help\n";
+    return 0;
   }
   eng::Engine engine{options};
   engine.SetApplication(std::make_unique<eng::Editor>());

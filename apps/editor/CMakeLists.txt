@@ -2,10 +2,7 @@ file(GLOB_RECURSE EDITOR_SOURCES
     CONFIGURE_DEPENDS
     "*.cpp"
 )
-
-add_executable(Editor
-    ${EDITOR_SOURCES}
-)
+add_library(Editor STATIC ${EDITOR_SOURCES})
 
 target_include_directories(Editor
     PRIVATE

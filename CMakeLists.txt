@@ -9,7 +9,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 find_package(OpenGL REQUIRED)
 add_subdirectory(dependencies)
 add_subdirectory(engine)
-add_subdirectory(editor)
+add_subdirectory(apps)
 
 set_property(
 	DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}

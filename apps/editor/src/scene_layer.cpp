@@ -1,6 +1,6 @@
 #include "scene_layer.h"
-#include "eng/entity/components/camera/camera_component.h"
 #include "eng/entity/entity.h"
+#include "eng/profiler/profiler.h"
 #include "eng/renderer/render_camera.h"
 #include "eng/renderer/viewport.h"
 #include "eng/time/stopwatch.h"
