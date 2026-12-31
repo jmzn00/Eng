@@ -2,6 +2,7 @@
 #define EDITOR_VIEWPORT_H
 
 #include "eng/camera/camera.h"
+#include "eng/math/ray.h"
 #include "eng/renderer/render_camera.h"
 #include "eng/renderer/viewport.h"
 #include <cstdint>
@@ -25,6 +26,7 @@ public:
 
   void SetViewPreset(ViewPreset preset);
   void Update(float dt, const ViewportNavigationInput &input);
+  Ray ScreenToWorldRay(glm::vec2 position, glm::vec2 viewportSize) const;
 
   void RequestResize(std::uint32_t width, std::uint32_t height);
   void ApplyPendingResize();

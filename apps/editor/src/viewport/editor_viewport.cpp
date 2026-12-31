@@ -32,6 +32,23 @@ void EditorViewport::ApplyPendingResize() {
     m_camera.SetViewportSize(width, height);
   }
 }
+Ray EditorViewport::ScreenToWorldRay(glm::vec2 position,
+                                     glm::vec2 viewportSize) const {
+  const float x = (2.0f * position.x) / viewportSize.x - 1.0f;
+  const float y = 1.0f - (2.0f * position.y) / viewportSize.y;
+
+  const glm::mat4 invVP =
+      glm::inverse(m_camera.GetProjection() * m_camera.GetView());
+
+  glm::vec4 nearPoint = invVP * glm::vec4(x, y, -1.0f, 1.0f);
+  glm::vec4 farPoint = invVP * glm::vec4(x, y, 1.0f, 1.0f);
+
+  nearPoint /= nearPoint.w;
+  farPoint /= farPoint.w;
+
+  return Ray{glm::vec3(nearPoint),
+             glm::normalize(glm::vec3(farPoint) - glm::vec3(nearPoint))};
+}
 void EditorViewport::SetViewPreset(ViewPreset preset) {
   m_viewPreset = preset;
 
