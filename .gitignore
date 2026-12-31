@@ -5,6 +5,10 @@
 *.ilk
 
 # Build directories
+/x64/
+/x86/
+/Debug/
+/Release/
 out/
 build/
 x64-Debug/
@@ -43,4 +47,5 @@ imgui.ini
 *.scene.json
 
 #misc
+Thumbs.db
 *.md
