@@ -20,6 +20,7 @@ public:
   bool Create(const std::string title);
   void Focus();
   void SetSize(uint32_t width, uint32_t height);
+  bool SetIcon(const std::string &path);
   uint32_t GetWidth() const;
   uint32_t GetHeight() const;
   float GetAspect() const;

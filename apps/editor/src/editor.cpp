@@ -8,6 +8,8 @@
 
 namespace eng {
 bool Editor::Init(EngineContext &ctx) {
+  ctx.GetWindow().SetIcon(EDITOR_ASSET_DIR "/icons/editor.png");
+
   m_engineContext = &ctx;
   m_imguiLayer = new ImGuiLayer(ctx.GetNativeWindow(), "ImGuiLayer");
   m_currentScene = std::make_unique<Scene>(ctx, "DefaultScene");

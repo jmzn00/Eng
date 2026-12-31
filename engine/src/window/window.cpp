@@ -1,5 +1,7 @@
-#include "GLFW/glfw3.h"
-#include <eng/window/window.h>
+#include "eng/window/window.h"
+#include "eng/util/stb_image.h"
+#include <GLFW/glfw3.h>
+
 namespace eng {
 Window::Window(uint32_t width, uint32_t height, GraphicsBackend backend)
     : m_width{width}, m_height{height}, m_backend{backend},
@@ -25,6 +27,9 @@ bool Window::Create(const std::string title) {
     break;
   }
 
+  if (glfwGetPlatform() == GLFW_PLATFORM_WAYLAND) {
+    glfwWindowHintString(GLFW_WAYLAND_APP_ID, "com.eng.editor");
+  }
   m_window =
       glfwCreateWindow(m_width, m_height, title.c_str(), nullptr, nullptr);
   if (!m_window) {
@@ -40,6 +45,21 @@ void Window::SetSize(uint32_t width, uint32_t height) {
   m_aspect = (float)width / (float)height;
 
   glViewport(0, 0, width, height);
+}
+bool Window::SetIcon(const std::string &path) {
+  GLFWimage icon{};
+  icon.pixels = stbi_load(path.c_str(),
+                          &icon.width,
+                          &icon.height,
+                          nullptr,
+                          STBI_rgb_alpha);
+  if (!icon.pixels) {
+    return false;
+  }
+
+  glfwSetWindowIcon(m_window, 1, &icon);
+  stbi_image_free(icon.pixels);
+  return true;
 }
 float Window::GetAspect() const { return m_aspect; }
 uint32_t Window::GetWidth() const { return m_width; }
