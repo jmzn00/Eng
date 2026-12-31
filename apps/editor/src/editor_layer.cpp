@@ -4,12 +4,12 @@
 
 #include "imgui.h"
 #include "panels/console/console.h"
-#include "panels/game/game_panel.h"
 #include "panels/inspector/inspector.h"
 #include "panels/post_process/post_process_panel.h"
 #include "panels/profiler/profiler_panel.h"
 #include "panels/properties/properties_panel.h"
 #include "panels/toolbar/toolbar.h"
+#include "panels/tools/tools_panel.h"
 #include "panels/viewport/viewport_panel.h"
 
 #include <imgui_internal.h>
@@ -17,9 +17,9 @@
 
 namespace eng {
 EditorLayer::EditorLayer(EngineContext &engineContext,
-                         EditorContext &editorContext)
+                         EditorContext &editorContext, ToolLayer &tools)
     : Layer("EditorLayer"), m_engineContext{engineContext},
-      m_editorContext{editorContext},
+      m_editorContext{editorContext}, m_tools{tools},
       m_logger{m_engineContext.GetSubsystem<Logger>()} {}
 void EditorLayer::OnAttach() {
   CommandExecutor &commandExecutor = m_editorContext.GetCommandExecutor();
@@ -38,10 +38,10 @@ void EditorLayer::OnAttach() {
   m_components.push_back(std::make_unique<ProfilerPanel>());
 
   m_components.push_back(std::make_unique<PostProcessPanel>(commandExecutor));
+  m_components.push_back(std::make_unique<ToolsPanel>(m_tools, m_icons));
 
   for (auto &viewport : m_editorContext.GetEditorViewports()) {
-    m_components.push_back(
-        std::make_unique<ViewportPanel>(currentScene, *viewport));
+    m_components.push_back(std::make_unique<ViewportPanel>(*viewport, m_tools));
   }
   for (auto &component : m_components) {
     if (!component->Init()) {
@@ -76,7 +76,7 @@ void EditorLayer::BuildDefaultDockLayout(ImGuiID dockspaceId,
   ImGuiID rightTopNode = 0;
   ImGuiID rightBottomNode = 0;
 
-  ImGui::DockBuilderSplitNode(mainNode, ImGuiDir_Left, 0.20f, &leftNode,
+  ImGui::DockBuilderSplitNode(mainNode, ImGuiDir_Left, 0.05f, &leftNode,
                               &mainNode);
   ImGui::DockBuilderSplitNode(mainNode, ImGuiDir_Right, 0.25f, &rightNode,
                               &mainNode);
@@ -101,11 +101,12 @@ void EditorLayer::BuildDefaultDockLayout(ImGuiID dockspaceId,
   ImGui::DockBuilderSplitNode(centerRight, ImGuiDir_Up, 0.5f, &topRight,
                               &btmRight);
 
-  ImGui::DockBuilderDockWindow("Inspector", leftNode);
+  ImGui::DockBuilderDockWindow("Inspector", rightBottomNode);
   ImGui::DockBuilderDockWindow("Properties", rightTopNode);
   ImGui::DockBuilderDockWindow("Profiler", rightBottomNode);
   ImGui::DockBuilderDockWindow("Console", bottomNode);
   ImGui::DockBuilderDockWindow("PostProcess", rightTopNode);
+  ImGui::DockBuilderDockWindow("Tools", leftNode);
 
   const ImGuiID quadrants[] = {topLeft, topRight, btmLeft, btmRight};
   const auto &viewports = m_editorContext.GetEditorViewports();

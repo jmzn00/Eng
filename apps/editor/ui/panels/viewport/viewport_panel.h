@@ -1,11 +1,9 @@
 #ifndef VIEWPORT_PANEL_H
 #define VIEWPORT_PANEL_H
 
-#include "editor.h"
+#include "editor-tools/tool_layer.h"
 #include "viewport/editor_viewport.h"
 #include <editor_component.h>
-#include <eng/camera/camera.h>
-#include <eng/scene/scene.h>
 #include <string>
 namespace eng {
 inline std::string MakeViewportWindowName(EditorViewport &viewport) {
@@ -28,24 +26,18 @@ inline std::string MakeViewportWindowName(EditorViewport &viewport) {
          std::to_string(viewport.GetID());
 }
 
-} // namespace eng
-namespace eng {
 class ViewportPanel final : public IEditorComponent {
 public:
-  explicit ViewportPanel(Scene &scene, EditorViewport &viewport)
-      : m_scene(scene), m_viewport(viewport) {}
+  explicit ViewportPanel(EditorViewport &viewport, ToolLayer &tools)
+      : m_viewport(viewport), m_tools(tools) {}
   bool Init() override;
   void Update(float dt) override;
   void Draw() override;
   void Destroy() override {}
 
 private:
-  void UpdateCamera(float dt);
-  EngineContext *m_engine = nullptr;
-  Scene &m_scene;
   EditorViewport &m_viewport;
-
-  bool m_focused = false;
+  ToolLayer &m_tools;
 };
 } // namespace eng
 #endif

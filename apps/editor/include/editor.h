@@ -1,13 +1,13 @@
 #ifndef EDITOR_H
 #define EDITOR_H
 
+#include "editor-tools/tool_layer.h"
 #include "editor_component.h"
 #include "editor_context.h"
 #include "eng/application/application.h"
 #include "eng/command/command_context.h"
 #include "eng/command/command_executor.h"
 #include "eng/command/command_registry.h"
-#include "eng/renderer/viewport.h"
 #include "eng/scene/scene.h"
 #include "viewport/editor_viewport.h"
 
@@ -25,6 +25,7 @@ public:
   static Editor &Get() { return *static_cast<Editor *>(m_instance); }
 
 private:
+  std::unique_ptr<ToolLayer> m_tools;
   EngineContext *m_engineContext;
   std::unique_ptr<EditorContext> m_editorContext;
 

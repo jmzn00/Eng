@@ -1,4 +1,5 @@
 #include "editor.h"
+#include "editor-tools/tools/select_tool.h"
 #include "editor_layer.h"
 #include "scene_layer.h"
 
@@ -15,8 +16,9 @@ bool Editor::Init(EngineContext &ctx) {
   m_currentScene = std::make_unique<Scene>(ctx, "DefaultScene");
 
   m_commands.RegisterAll(*m_engineContext, *m_currentScene);
-  m_commandContext = std::make_unique<CommandContext>(
-      m_engineContext->GetLogger(), *m_currentScene);
+  m_commandContext =
+      std::make_unique<CommandContext>(m_engineContext->GetLogger(),
+                                       *m_currentScene);
   m_commandExecutor =
       std::make_unique<CommandExecutor>(m_commands, *m_commandContext);
 
@@ -32,17 +34,24 @@ bool Editor::Init(EngineContext &ctx) {
     viewport->SetViewPreset(static_cast<ViewPreset>(i));
     m_editorViewports.push_back(std::move(viewport));
   }
-  m_editorContext = std::make_unique<EditorContext>(
-      *m_commandExecutor, *m_currentScene, m_editorViewports);
-
+  m_editorContext = std::make_unique<EditorContext>(*m_commandExecutor,
+                                                    *m_currentScene,
+                                                    m_editorViewports);
+  m_tools = std::make_unique<ToolLayer>(*m_editorContext);
+  m_tools->Register("select", std::make_unique<SelectTool>());
   PushOverlay(m_imguiLayer);
   PushLayer(new GameLayer(ctx, *m_currentScene));
+  PushLayer(m_tools.get());
   PushLayer(new SceneLayer(ctx, *m_currentScene, *m_editorContext));
-  PushLayer(new EditorLayer(ctx, *m_editorContext));
+  PushLayer(new EditorLayer(ctx, *m_editorContext, *m_tools));
 
   return true;
 }
 void Editor::Destroy() {
+  if (m_tools) {
+    m_layerStack.PopLayer(m_tools.get());
+    m_tools.reset();
+  }
   m_editorContext.reset();
   m_commandExecutor.reset();
   m_commandContext.reset();
