@@ -1,56 +1,26 @@
 #ifndef RENDERER_H
 #define RENDERER_H
 
-#include <eng/debug/assert.h>
-#include <eng/entity/components.h>
-#include <eng/entity/entity.h>
-#include <eng/graphics/framebuffer.h>
-#include <eng/graphics/graphics_api.h>
-#include <eng/graphics/material/material.h>
-#include <eng/graphics/shader_program.h>
-#include <eng/profiler/profiler.h>
-#include <eng/renderer/draw_command.h>
-#include <eng/renderer/mesh.h>
-#include <eng/renderer/render_pass.h>
+#include "eng/entity/components/light/light_component.h"
+#include "eng/graphics/framebuffer.h"
+#include "eng/graphics/graphics_api.h"
+#include "eng/graphics/graphics_device.h"
+#include "eng/renderer/buffer/uniform_buffer.h"
+#include "eng/renderer/draw_command.h"
+#include "eng/renderer/render_pass.h"
+#include "eng/renderer/render_queue.h"
+#include "eng/scene/scene_environment.h"
 
-#include <eng/renderer/passes/debug_pass.h>
-#include <eng/renderer/passes/masked_pass.h>
-#include <eng/renderer/passes/opaque_pass.h>
-#include <eng/renderer/passes/post_process_pass.h>
-#include <eng/renderer/passes/skybox_pass.h>
-#include <eng/renderer/passes/transparent_pass.h>
-
-#include <eng/graphics/texture/cubemap_texture.h>
-#include <eng/scene/scene_environment.h>
-#include <eng/time/stopwatch.h>
-
+#include <algorithm>
 #include <gtc/type_ptr.hpp>
-
 #include <memory>
 #include <utility>
 #include <vector>
 
-#include <eng/entity/components/light/light_component.h>
-
-#include "eng/graphics/graphics_device.h"
-#include "eng/renderer/buffer/uniform_buffer.h"
-
 namespace eng {
 class Renderer {
 public:
-  Renderer(GraphicsDevice &device, GraphicsAPI &gapi) : m_graphicsAPI{gapi} {
-    ENG_ASSERT(m_instance == nullptr, "Renderer instance exists");
-    m_instance = this;
-
-    AddPass<SkyboxPass>();
-    AddPass<OpaquePass>();
-    AddPass<TransparentPass>();
-    AddPass<MaskedPass>();
-    AddPass<PostProcessPass>();
-    // AddPass<DebugPass>();
-
-    m_cameraUbo = device.CreateUniformBuffer(2 * sizeof(glm::mat4));
-  }
+  Renderer(GraphicsDevice &device, GraphicsAPI &gapi);
   static Renderer &Get() { return *m_instance; }
 
   template <typename T, typename... Args> T &AddPass(Args &&...args) {
@@ -92,104 +62,16 @@ public:
     return nullptr;
   }
 
-  void Submit(const DrawCommand &cmd) {
-    m_commands.push_back(cmd);
+  void Submit(const DrawCommand &cmd);
 
-    switch (cmd.material->GetAlphaMode()) {
-    case AlphaMode::Opaque:
-      m_renderQueue.opaque.push_back(cmd);
-      break;
-    case AlphaMode::Mask:
-      m_renderQueue.masked.push_back(cmd);
-      break;
-    case AlphaMode::Blend:
-      m_renderQueue.transparent.push_back(cmd);
-      break;
-    }
-  }
   void BeginScene(const RenderCamera &camera,
-                  const SceneEnvironment &environment) {
-    m_environment = &environment;
-    m_camera = &camera;
-
-    m_renderQueue.Clear();
-    m_commands.clear();
-
-    m_pointLights.clear();
-    m_directionalLights.clear();
-    m_spotLights.clear();
-  }
-  void EndScene() {
-    m_camera = nullptr;
-    m_environment = nullptr;
-  }
-  void SubmitLight(LightComponent &light) {
-    switch (light.type) {
-    case LightType::POINT:
-      m_pointLights.push_back(light);
-      break;
-    case LightType::DIRECTION:
-      m_directionalLights.push_back(light);
-      break;
-    case LightType::SPOT:
-      m_spotLights.push_back(light);
-      break;
-    }
-  }
-  void Render(Framebuffer &sceneTarget, Framebuffer &outputTarget) {
-    ENG_ASSERT(m_camera != nullptr, "No active scene");
-
-    BuildRenderQueue(*m_camera);
-    constexpr int skyboxUnit = 10;
-
-    RenderContext context{m_graphicsAPI, *m_camera,     m_renderQueue,
-                          sceneTarget,   outputTarget,  *m_environment->skybox,
-                          skyboxUnit,    m_pointLights, m_directionalLights,
-                          m_spotLights};
-
-    Framebuffer::Bind(sceneTarget);
-    m_graphicsAPI.ClearBuffers();
-
-    m_cameraUbo->SetData(glm::value_ptr(m_camera->projection),
-                         sizeof(glm::mat4), 0);
-    m_cameraUbo->SetData(glm::value_ptr(m_camera->view), sizeof(glm::mat4),
-                         sizeof(glm::mat4));
-    m_environment->skybox->Bind(skyboxUnit);
-
-    for (auto &pass : m_passes) {
-      pass->Execute(context);
-    }
-    Framebuffer::BindDefault();
-  }
+                  const SceneEnvironment &environment);
+  void EndScene();
+  void SubmitLight(LightComponent &light);
+  void Render(Framebuffer &sceneTarget, Framebuffer &outputTarget);
 
 private:
-  void BuildRenderQueue(const RenderCamera &camera) {
-    // m_renderQueue.commands = m_commands;
-
-    // std::sort(
-    //	m_renderQueue.opaque.begin(),
-    //	m_renderQueue.opaque.end(),
-    //	[&](const DrawCommand& a, const DrawCommand& b)
-    //	{
-    //		const glm::vec4 aView =
-    //			camera.view *
-    //			a.worldTransform[3];
-    //		const glm::vec4 bView =
-    //			camera.view *
-    //			b.worldTransform[3];
-    //
-    //		return aView.z < bView.z;
-    //	}
-    //);
-    std::sort(m_renderQueue.transparent.begin(),
-              m_renderQueue.transparent.end(),
-              [&](const DrawCommand &a, const DrawCommand &b) {
-                const glm::vec4 aView = camera.view * a.worldTransform[3];
-                const glm::vec4 bView = camera.view * b.worldTransform[3];
-
-                return aView.z < bView.z;
-              });
-  }
+  void BuildRenderQueue(const RenderCamera &camera);
   inline static Renderer *m_instance = nullptr;
 
   std::vector<std::unique_ptr<RenderPass>> m_passes;
