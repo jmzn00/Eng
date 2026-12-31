@@ -14,6 +14,7 @@ target_include_directories(Editor
 target_compile_definitions(Editor
     PRIVATE
         EDITOR_ASSET_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets"
+        EDITOR_LAYOUT_PATH="${CMAKE_CURRENT_SOURCE_DIR}/editor_layout.ini"
 )
 
 target_link_libraries(Editor

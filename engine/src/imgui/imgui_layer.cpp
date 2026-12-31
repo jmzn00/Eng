@@ -110,7 +110,6 @@ namespace eng
         			
 		io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
 		io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
-		io.IniFilename = "editor_layout.ini";
 
 		if (!ImGui_ImplGlfw_InitForOpenGL(m_window, true))
 		{

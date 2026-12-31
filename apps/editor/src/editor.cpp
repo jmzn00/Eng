@@ -6,6 +6,7 @@
 #include "eng/core/logger.h"
 #include "eng/game/game_layer.h"
 #include "eng/window/window.h"
+#include <imgui.h>
 
 namespace eng {
 bool Editor::Init(EngineContext &ctx) {
@@ -40,6 +41,7 @@ bool Editor::Init(EngineContext &ctx) {
   m_tools = std::make_unique<ToolLayer>(*m_editorContext);
   m_tools->Register("select", std::make_unique<SelectTool>());
   PushOverlay(m_imguiLayer);
+  ImGui::GetIO().IniFilename = EDITOR_LAYOUT_PATH;
   PushLayer(new GameLayer(ctx, *m_currentScene));
   PushLayer(m_tools.get());
   PushLayer(new SceneLayer(ctx, *m_currentScene, *m_editorContext));
