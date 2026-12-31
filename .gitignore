@@ -16,6 +16,7 @@ x64-Release/
 build-local/
 
 # CMake
+/compile_commands.json
 CMakeFiles/
 CMakeCache.txt
 cmake_install.cmake
